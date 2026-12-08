@@ -56,7 +56,7 @@ main {
   max-width: 480px;
   margin: 0 auto;
   border: 7px solid var(--ink);
-  border-radius: 999px 999px 36px 36px; /* arched portrait frame: a circle would crop the chin */
+  border-radius: 22%; /* rounds off the blurry hair/background corners without cropping the face */
   overflow: hidden;
   background: var(--ink);
   box-shadow: 0 0 0 10px var(--pop);

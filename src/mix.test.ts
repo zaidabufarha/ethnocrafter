@@ -2,12 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addItem, setPct, removeItem, total, raceWeights, faceWeights, encode, decode, randomItems, type Country } from './mix.ts'
 
-test('slider budget: first item 100, later 0, capped at unallocated, never moves others', () => {
+test('slider budget: first 100, second splits 50/50, later 0, capped at unallocated, never moves others', () => {
   let items = addItem([], 'MX')
+  assert.deepEqual(items, [{ id: 'MX', pct: 100 }])
   items = addItem(items, 'CN')
-  assert.deepEqual(items, [{ id: 'MX', pct: 100 }, { id: 'CN', pct: 0 }])
-  items = setPct(items, 'CN', 50) // no room yet
-  assert.equal(items[1].pct, 0)
+  assert.deepEqual(items, [{ id: 'MX', pct: 50 }, { id: 'CN', pct: 50 }])
+  assert.equal(addItem(items, 'CN'), items) // duplicates ignored
+  items = addItem(items, 'US')
+  assert.deepEqual(items[2], { id: 'US', pct: 0 })
+  items = setPct(items, 'US', 30) // no room yet
+  assert.equal(items[2].pct, 0)
+  items = removeItem(items, 'US')
   items = setPct(items, 'MX', 40)
   items = setPct(items, 'CN', 90) // caps at the free 60
   assert.deepEqual(items, [{ id: 'MX', pct: 40 }, { id: 'CN', pct: 60 }])

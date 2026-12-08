@@ -1,0 +1,7 @@
+mediapipe
+numpy
+opencv-python
+scipy
+gdown
+pycountry
+onnxruntime-gpu[cuda,cudnn]

@@ -19,9 +19,13 @@ export type State = { mode: Mode; items: Item[]; male: number }
 
 export const total = (items: Item[]) => items.reduce((s, i) => s + i.pct, 0)
 
-/** First item gets everything; later ones start at 0 so nothing else moves. */
-export const addItem = (items: Item[], id: string): Item[] =>
-  items.some((i) => i.id === id) ? items : [...items, { id, pct: items.length ? 0 : 100 }]
+/** First item gets 100%, the second makes it a 50/50 split, later ones start at 0 so nothing else moves. */
+export function addItem(items: Item[], id: string): Item[] {
+  if (items.some((i) => i.id === id)) return items
+  if (items.length === 0) return [{ id, pct: 100 }]
+  if (items.length === 1) return [{ ...items[0], pct: 50 }, { id, pct: 50 }]
+  return [...items, { id, pct: 0 }]
+}
 
 export const removeItem = (items: Item[], id: string) => items.filter((i) => i.id !== id)
 

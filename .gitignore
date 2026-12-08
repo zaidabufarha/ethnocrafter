@@ -2,3 +2,4 @@ node_modules/
 dist/
 pipeline/.venv/
 pipeline/data/
+pipeline/raw/

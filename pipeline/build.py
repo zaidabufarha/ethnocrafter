@@ -2,9 +2,11 @@
 
 Pass 1 detects landmarks + head pose (cached in data/detections.npz).
 Pass 2 triangulates the global mean shape, warps every kept face onto its
-group's mean shape and averages the pixels.
+group's mean shape and averages the pixels into raw/{group}.png.
+Both passes run one process per group. restore.py then sharpens raw/ into public/faces/
 """
-import csv, json, random, sys
+import csv, json, os, random, sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -13,6 +15,7 @@ from scipy.spatial import Delaunay
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
+RAW = ROOT / "raw"
 OUT = ROOT.parent / "public" / "faces"
 S = 512                      # output size
 PER_GROUP = 300              # faces averaged per group
@@ -21,35 +24,40 @@ MAX_YAW, MAX_PITCH = 10, 10  # degrees; pitch is relative to the dataset median
 RACES = ["White", "Black", "Latino_Hispanic", "East Asian", "Southeast Asian", "Indian", "Middle Eastern"]
 GENDERS = ["Male", "Female"]
 key = lambda race, g: f"{race.lower().replace(' ', '_')}_{g.lower()}"
+GROUPS = [(r, g) for r in RACES for g in GENDERS]
 # 8 border points so the background warps along with the face
 BORDER = np.array([[0, 0], [S/2, 0], [S-1, 0], [S-1, S/2], [S-1, S-1], [S/2, S-1], [0, S-1], [0, S/2]], np.float32)
 
 
-def detect():
+def detect_group(k, files):
     import mediapipe as mp
     from mediapipe.tasks.python import vision, BaseOptions
     lm = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
         base_options=BaseOptions(model_asset_path=str(DATA / "face_landmarker.task")),
         output_facial_transformation_matrixes=True, num_faces=1))
+    kept, pts, poses = [], [], []
+    for f in files:
+        res = lm.detect(mp.Image.create_from_file(str(DATA / f)))
+        if not res.face_landmarks:
+            continue
+        kept.append(f)
+        pts.append([(p.x, p.y) for p in res.face_landmarks[0]])
+        poses.append(cv2.RQDecomp3x3(np.array(res.facial_transformation_matrixes[0])[:3, :3])[0][:2])
+    print(k, len(kept), "detected", flush=True)
+    return k, np.array(kept), np.float32(pts), np.float32(poses)
+
+
+def detect():
     rows = []
     for f in ("train_labels.csv", "val_labels.csv"):
         rows += [r for r in csv.DictReader(open(DATA / f)) if r["age"] in ("20-29", "30-39")]
     random.seed(0)
     random.shuffle(rows)
+    jobs = [(key(r, g), [x["file"] for x in rows if x["race"] == r and x["gender"] == g][:CANDIDATES]) for r, g in GROUPS]
     out = {}
-    for race in RACES:
-        for g in GENDERS:
-            files, pts, poses = [], [], []
-            for r in [r for r in rows if r["race"] == race and r["gender"] == g][:CANDIDATES]:
-                res = lm.detect(mp.Image.create_from_file(str(DATA / r["file"])))
-                if not res.face_landmarks:
-                    continue
-                files.append(r["file"])
-                pts.append([(p.x, p.y) for p in res.face_landmarks[0]])
-                poses.append(cv2.RQDecomp3x3(np.array(res.facial_transformation_matrixes[0])[:3, :3])[0][:2])
-            k = key(race, g)
-            out[k + "_files"], out[k + "_pts"], out[k + "_pose"] = np.array(files), np.float32(pts), np.float32(poses)
-            print(k, len(files), "detected", flush=True)
+    with ProcessPoolExecutor(os.cpu_count()) as ex:
+        for k, files, pts, poses in ex.map(detect_group, *zip(*jobs)):
+            out[k + "_files"], out[k + "_pts"], out[k + "_pose"] = files, pts, poses
     np.savez_compressed(DATA / "detections.npz", **out)
 
 
@@ -78,60 +86,46 @@ def raster(dst, tris):
     return tri_map, inv
 
 
+def composite(k, files, pts, dst, tris):
+    cv2.setNumThreads(1)  # one process per group already fills the CPU
+    tri_map, inv = raster(dst, tris)
+    # self-check: warping a shape onto itself is the identity map
+    mx, my = warp_maps(dst, dst, tris, tri_map, inv)
+    assert np.abs(mx - np.arange(S)[None]).max() < 1e-2 and np.abs(my - np.arange(S)[:, None]).max() < 1e-2
+    acc = np.zeros((S, S, 3), np.float64)
+    for f, p in zip(files, pts):
+        img = cv2.imread(str(DATA / f))
+        sc = img.shape[1] / S  # landmarks are in output space; sample the small source image
+        mx, my = warp_maps(dst, np.vstack([p, BORDER]) * sc, tris, tri_map, inv)
+        acc += cv2.remap(img, mx, my, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+    cv2.imwrite(str(RAW / f"{k}.png"), np.clip(acc / len(files), 0, 255).astype(np.uint8))
+    print("wrote", k, flush=True)
+
+
 def build():
     d = np.load(DATA / "detections.npz")
-    pitch0 = np.median(np.concatenate([d[key(r, g) + "_pose"][:, 0] for r in RACES for g in GENDERS]))
+    pitch0 = np.median(np.concatenate([d[key(r, g) + "_pose"][:, 0] for r, g in GROUPS]))
     groups = {}
-    for race in RACES:
-        for g in GENDERS:
-            k = key(race, g)
-            pose = d[k + "_pose"]
-            ok = (np.abs(pose[:, 1]) < MAX_YAW) & (np.abs(pose[:, 0] - pitch0) < MAX_PITCH)
-            idx = np.flatnonzero(ok)[:PER_GROUP]
-            assert len(idx) >= 200, f"{k}: only {len(idx)} frontal faces"
-            pts = np.clip(d[k + "_pts"][idx] * S, 0, S - 1)
-            groups[k] = (d[k + "_files"][idx], pts, pts.mean(0))
-            print(k, f"{ok.sum()}/{len(pose)} frontal, using {len(idx)}")
+    for race, g in GROUPS:
+        k = key(race, g)
+        pose = d[k + "_pose"]
+        ok = (np.abs(pose[:, 1]) < MAX_YAW) & (np.abs(pose[:, 0] - pitch0) < MAX_PITCH)
+        idx = np.flatnonzero(ok)[:PER_GROUP]
+        assert len(idx) >= 200, f"{k}: only {len(idx)} frontal faces"
+        pts = np.clip(d[k + "_pts"][idx] * S, 0, S - 1)
+        groups[k] = (d[k + "_files"][idx], pts, np.vstack([pts.mean(0), BORDER]))
+        print(k, f"{ok.sum()}/{len(pose)} frontal, using {len(idx)}")
 
-    mean_all = np.mean([m for _, _, m in groups.values()], 0)
-    tris = Delaunay(np.vstack([mean_all, BORDER])).simplices.astype(np.int32)
+    mean_all = np.mean([dst for _, _, dst in groups.values()], 0)
+    tris = Delaunay(mean_all).simplices.astype(np.int32)
 
+    RAW.mkdir(exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    shapes = {}
-    for k, (files, pts, mean) in groups.items():
-        dst = np.vstack([mean, BORDER])
-        tri_map, inv = raster(dst, tris)
-        # self-check: warping a shape onto itself is the identity map
-        mx, my = warp_maps(dst, dst, tris, tri_map, inv)
-        assert np.abs(mx - np.arange(S)[None]).max() < 1e-2 and np.abs(my - np.arange(S)[:, None]).max() < 1e-2
-        acc = np.zeros((S, S, 3), np.float64)
-        for f, p in zip(files, pts):
-            img = cv2.imread(str(DATA / f))
-            sc = img.shape[1] / S  # landmarks are in output space; sample the small source image
-            src = np.vstack([p, BORDER]) * sc
-            mx, my = warp_maps(dst, src, tris, tri_map, inv)
-            acc += cv2.remap(img, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        comp = np.clip(acc / len(files), 0, 255).astype(np.uint8)
-        cv2.imwrite(str(OUT / f"{k}.png"), comp)
-        cv2.imwrite(str(OUT / f"{k}.webp"), comp, [cv2.IMWRITE_WEBP_QUALITY, 95])
-        shapes[k] = np.round(dst, 1).tolist()
-        print("wrote", k, flush=True)
+    with ProcessPoolExecutor(os.cpu_count()) as ex:
+        list(ex.map(composite, *zip(*[(k, f, p, dst, tris) for k, (f, p, dst) in groups.items()])))
 
+    shapes = {k: np.round(dst, 1).tolist() for k, (_, _, dst) in groups.items()}
     json.dump({"size": S, "triangles": tris.tolist(), "shapes": shapes}, open(OUT / "landmarks.json", "w"), separators=(",", ":"))
-    contact_sheet()
-
-
-def contact_sheet():
-    tile = 256
-    sheet = np.full((2 * (tile + 28), 7 * tile, 3), 255, np.uint8)
-    for gi, g in enumerate(GENDERS):
-        for ri, race in enumerate(RACES):
-            img = cv2.resize(cv2.imread(str(OUT / f"{key(race, g)}.png")), (tile, tile), interpolation=cv2.INTER_AREA)
-            y, x = gi * (tile + 28), ri * tile
-            sheet[y:y + tile, x:x + tile] = img
-            cv2.putText(sheet, f"{race} {g}", (x + 6, y + tile + 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1, cv2.LINE_AA)
-    cv2.imwrite(str(ROOT / "contact_sheet.png"), sheet)
-    print("contact sheet:", ROOT / "contact_sheet.png")
 
 
 if __name__ == "__main__":

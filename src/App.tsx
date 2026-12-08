@@ -15,7 +15,7 @@ const COLORS: Record<Race, string> = {
   white: '#6C4CF5', black: '#FF4F9A', latino_hispanic: '#FF8A1F', east_asian: '#12B5A5',
   southeast_asian: '#2D8CFF', indian: '#2FB64A', middle_eastern: '#8A7FB0',
 }
-const DEFAULT = { mode: 'n' as Mode, items: [{ id: 'MX', pct: 40 }, { id: 'CN', pct: 30 }, { id: 'US', pct: 30 }], male: 50 }
+const DEFAULT = { mode: 'n' as Mode, items: [{ id: 'MX', pct: 40 }, { id: 'CN', pct: 30 }, { id: 'US', pct: 30 }], male: 100 }
 
 export default function App() {
   const [init] = useState(() => decode(location.hash, (m) => new Set(ids(m))) ?? DEFAULT)
@@ -150,8 +150,8 @@ export default function App() {
       <footer>
         Faces are averages of 300 photos per group from{' '}
         <a href="https://github.com/joojs/fairface">FairFace</a> (Kärkkäinen &amp; Joo, 2021), used under{' '}
-        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The photos were aligned, warped and averaged.
-        Flag emoji from <a href="https://github.com/jdecked/twemoji">Twemoji</a>, also CC BY 4.0.
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The photos were aligned, warped and averaged, then sharpened with{' '}
+        <a href="https://github.com/sczhou/CodeFormer">CodeFormer</a>. Flag emoji from <a href="https://github.com/jdecked/twemoji">Twemoji</a>, also CC BY 4.0.
       </footer>
     </div>
   )
@@ -159,28 +159,58 @@ export default function App() {
 
 function Picker({ mode, taken, onAdd }: { mode: Mode; taken: Item[]; onAdd: (id: string) => void }) {
   const [q, setQ] = useState('')
-  const options = ids(mode).filter((id) => !taken.some((i) => i.id === id))
-  const add = (id: string) => { onAdd(id); setQ('') }
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const s = q.trim().toLowerCase()
+  const avail = ids(mode).filter((id) => !taken.some((i) => i.id === id))
+  const n = (id: string) => name(mode, id).toLowerCase()
+  // names starting with the query first, then names containing it
+  const matches = s ? [...avail.filter((id) => n(id).startsWith(s)), ...avail.filter((id) => !n(id).startsWith(s) && n(id).includes(s))] : avail
+  const show = open && matches.length > 0
+  const add = (id: string) => { onAdd(id); setQ(''); setActive(0); setOpen(false) }
+
+  const activeId = show ? matches[active] : undefined
+  useEffect(() => {
+    if (activeId) document.getElementById(`pick-${activeId}`)?.scrollIntoView({ block: 'nearest' })
+  }, [activeId])
+
   return (
     <div className="picker">
       <label htmlFor="pick">{mode === 'n' ? 'Add a country' : 'Add an ethnic group'}</label>
-      <input
-        id="pick" list="pick-options" value={q} autoComplete="off"
-        placeholder={mode === 'n' ? 'Type a country, like Japan' : 'Pick a group'}
-        onChange={(e) => {
-          // a datalist pick arrives as the full label
-          const hit = options.find((id) => label(mode, id) === e.target.value)
-          hit ? add(hit) : setQ(e.target.value)
-        }}
-        onKeyDown={(e) => {
-          const s = q.trim().toLowerCase()
-          const hit = s && (options.find((id) => name(mode, id).toLowerCase() === s) ?? options.find((id) => name(mode, id).toLowerCase().startsWith(s)))
-          if (e.key === 'Enter' && hit) add(hit)
-        }}
-      />
-      <datalist id="pick-options">
-        {options.map((id) => <option key={id} value={label(mode, id)} />)}
-      </datalist>
+      <div className="combo">
+        <input
+          id="pick" role="combobox" aria-expanded={show} aria-controls="pick-list" aria-autocomplete="list"
+          aria-activedescendant={activeId && `pick-${activeId}`}
+          value={q} autoComplete="off"
+          placeholder={mode === 'n' ? 'Type a country' : 'Pick a group'}
+          onChange={(e) => { setQ(e.target.value); setActive(0); setOpen(true) }}
+          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive((a) => Math.min(a + 1, matches.length - 1)) }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)) }
+            else if (e.key === 'Enter' && show) { e.preventDefault(); add(matches[active]) }
+            else if (e.key === 'Escape') setOpen(false)
+          }}
+        />
+        {show && (
+          <ul id="pick-list" role="listbox" className="options">
+            {matches.map((id, k) => (
+              <li
+                key={id} id={`pick-${id}`} role="option" aria-selected={k === active}
+                onMouseDown={(e) => { e.preventDefault(); add(id) }} // mousedown + preventDefault keeps focus in the input
+                onMouseMove={() => k !== active && setActive(k)}
+              >
+                {label(mode, id)}
+              </li>
+            ))}
+          </ul>
+        )}
+        {open && s && matches.length === 0 && (
+          <p className="options none">No {mode === 'n' ? 'country' : 'group'} matches "{q.trim()}".</p>
+        )}
+      </div>
     </div>
   )
 }

@@ -162,9 +162,9 @@ input[type='range']::-moz-range-thumb {
   border: 2px solid var(--ink); border-radius: 999px; padding: 10px 18px;
   background: var(--card); font-weight: 600; cursor: pointer;
 }
-.actions button:hover:not(:disabled) { background: var(--paper); }
+.actions button:hover:not(:disabled) { background: var(--track); }
 .actions .primary { background: var(--pop); color: var(--card); }
-.actions .primary:hover { background: var(--ink); color: var(--paper); }
+.actions .primary:hover:not(:disabled) { background: #ff85bd; } /* same specificity as the rule above, so it wins by order */
 .actions button:disabled { opacity: 0.5; cursor: default; }
 
 footer { margin-top: 56px; font-size: 0.85rem; }

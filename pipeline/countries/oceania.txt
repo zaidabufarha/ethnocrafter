@@ -1,0 +1,14 @@
+AU|Australia|72 3 1 8 4 5 7
+FJ|Fiji|2 5 0 0 55 38 0
+KI|Kiribati|0 5 0 0 95 0 0
+MH|Marshall Islands|0 5 0 2 93 0 0
+FM|Micronesia|0 5 0 2 93 0 0
+NR|Nauru|0 10 0 3 87 0 0
+NZ|New Zealand|64 1 1 9 17 5 3
+PW|Palau|0 3 0 10 87 0 0
+PG|Papua New Guinea|0 60 0 0 40 0 0
+WS|Samoa|2 0 0 0 98 0 0
+SB|Solomon Islands|0 60 0 0 40 0 0
+TO|Tonga|0 0 0 0 100 0 0
+TV|Tuvalu|0 2 0 0 98 0 0
+VU|Vanuatu|0 60 0 0 40 0 0

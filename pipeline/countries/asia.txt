@@ -1,0 +1,48 @@
+AF|Afghanistan|5 0 0 10 0 15 70
+AM|Armenia|40 0 0 0 0 0 60
+AZ|Azerbaijan|25 0 0 0 0 0 75
+BH|Bahrain|3 2 0 0 5 30 60
+BD|Bangladesh|0 0 0 2 6 92 0
+BT|Bhutan|0 0 0 30 10 60 0
+BN|Brunei|0 0 0 10 88 2 0
+KH|Cambodia|0 0 0 5 95 0 0
+CN|China|0 0 0 97 2 0 1
+GE|Georgia|55 0 0 0 0 0 45
+IN|India|0 0 0 2 1 97 0
+ID|Indonesia|0 0 0 3 97 0 0
+IR|Iran|15 0 0 0 0 5 80
+IQ|Iraq|5 1 0 0 0 0 94
+IL|Israel|40 2 0 0 0 0 58
+JP|Japan|0 0 0 99 1 0 0
+JO|Jordan|5 0 0 0 0 0 95
+KZ|Kazakhstan|30 0 0 50 0 0 20
+KW|Kuwait|2 2 0 0 6 20 70
+KG|Kyrgyzstan|10 0 0 70 0 0 20
+LA|Laos|0 0 0 10 90 0 0
+LB|Lebanon|15 0 0 0 0 0 85
+MY|Malaysia|0 0 0 23 70 7 0
+MV|Maldives|0 0 0 0 5 85 10
+MN|Mongolia|0 0 0 98 0 0 2
+MM|Myanmar|0 0 0 10 85 5 0
+NP|Nepal|0 0 0 20 5 75 0
+KP|North Korea|0 0 0 100 0 0 0
+OM|Oman|0 3 0 0 2 20 75
+PK|Pakistan|0 0 0 0 0 85 15
+PS|Palestine|3 0 0 0 0 0 97
+PH|Philippines|2 0 3 3 92 0 0
+QA|Qatar|3 3 0 0 10 34 50
+SA|Saudi Arabia|2 3 0 0 5 15 75
+SG|Singapore|3 0 0 74 14 9 0
+KR|South Korea|0 0 0 99 1 0 0
+LK|Sri Lanka|0 0 0 0 5 95 0
+SY|Syria|10 0 0 0 0 0 90
+TW|Taiwan|0 0 0 97 3 0 0
+TJ|Tajikistan|15 0 0 10 0 5 70
+TH|Thailand|0 0 0 12 88 0 0
+TL|Timor-Leste|0 5 0 0 95 0 0
+TR|Turkey|30 0 0 0 0 0 70
+TM|Turkmenistan|10 0 0 15 0 0 75
+AE|United Arab Emirates|5 2 0 0 15 40 38
+UZ|Uzbekistan|15 0 0 25 0 0 60
+VN|Vietnam|0 0 0 15 85 0 0
+YE|Yemen|0 10 0 0 0 0 90

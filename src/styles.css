@@ -1,0 +1,169 @@
+/* Windows has no flag emoji; this font only covers flag code points, so other text is untouched */
+@font-face {
+  font-family: 'Twemoji Country Flags';
+  unicode-range: U+1F1E6-1F1FF;
+  src: url('/fonts/TwemojiCountryFlags.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --paper: #ffe45c;
+  --ink: #241a4a;
+  --card: #ffffff;
+  --pop: #ff4f9a;
+  --violet: #6c4cf5;
+  --violet-soft: #d9d1ff;
+  --track: #ece8f6;
+  font-family: 'Twemoji Country Flags', 'Bricolage Grotesque', ui-rounded, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+.page { max-width: 1120px; margin: 0 auto; padding: 28px 24px 40px; }
+
+header h1 {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  font-weight: 800;
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  transform: rotate(-2deg);
+  transform-origin: left bottom;
+}
+.tagline { margin: 14px 0 0; font-size: 1.15rem; max-width: 40ch; }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+  margin-top: 36px;
+}
+
+/* the face: the one loud thing on the page */
+.stage { position: sticky; top: 24px; text-align: center; }
+.frame {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  border: 7px solid var(--ink);
+  border-radius: 999px 999px 36px 36px; /* arched portrait frame: a circle would crop the chin */
+  overflow: hidden;
+  background: var(--ink);
+  box-shadow: 0 0 0 10px var(--pop);
+}
+.frame canvas { display: block; width: 100%; height: 100%; }
+.frame-msg {
+  position: absolute; inset: 0; margin: 0;
+  display: grid; place-items: center; padding: 20%;
+  color: var(--paper); font-weight: 600;
+}
+.recipe { margin: 26px auto 0; max-width: 34ch; font-weight: 600; font-size: 1.1rem; }
+
+.panel {
+  background: var(--card);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  padding: 24px;
+  display: grid;
+  gap: 22px;
+}
+
+.modes { display: flex; background: var(--track); border-radius: 999px; padding: 4px; }
+.modes button {
+  flex: 1; border: 0; border-radius: 999px; padding: 8px 12px;
+  background: transparent; font-weight: 600; cursor: pointer;
+}
+.modes button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+
+.picker { display: grid; gap: 6px; }
+.picker label, .gender label, .breakdown figcaption { font-weight: 600; }
+.picker input {
+  border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; background: var(--card);
+}
+
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.items li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3.2rem 2rem;
+  align-items: center;
+  gap: 10px;
+}
+.item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.items output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.remove {
+  width: 2rem; height: 2rem; border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--card); cursor: pointer; line-height: 1; font-size: 1.1rem;
+}
+.remove:hover { background: var(--pop); color: var(--card); }
+.empty { margin: 0; }
+
+/* track shows: filled share, room it could still grow into, and the locked rest */
+input[type='range'] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 12px; border-radius: 999px; margin: 0;
+  background: linear-gradient(to right,
+    var(--violet) var(--v, 50%), var(--violet-soft) var(--v, 50%),
+    var(--violet-soft) var(--cap, 100%), var(--track) var(--cap, 100%));
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--card); border: 3px solid var(--ink);
+}
+input[type='range']::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--card); border: 3px solid var(--ink);
+}
+
+.budget { margin: 0; }
+.budget strong { font-variant-numeric: tabular-nums; }
+
+.breakdown { margin: 0; display: grid; gap: 8px; }
+.bar { display: flex; height: 18px; border-radius: 999px; overflow: hidden; border: 2px solid var(--ink); gap: 2px; background: var(--ink); }
+.bar span { min-width: 2px; transition: flex-grow 120ms ease-out; }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.9rem; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; }
+
+.gender { display: grid; gap: 6px; }
+.gender-row { display: flex; align-items: center; gap: 12px; }
+.gender input { --v: 0%; --cap: 0%; background: linear-gradient(to right, #4c8dff, var(--pop)); }
+.gender-read { margin: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions button {
+  border: 2px solid var(--ink); border-radius: 999px; padding: 10px 18px;
+  background: var(--card); font-weight: 600; cursor: pointer;
+}
+.actions button:hover:not(:disabled) { background: var(--paper); }
+.actions .primary { background: var(--pop); color: var(--card); }
+.actions .primary:hover { background: var(--ink); color: var(--paper); }
+.actions button:disabled { opacity: 0.5; cursor: default; }
+
+footer { margin-top: 56px; font-size: 0.85rem; max-width: 70ch; }
+footer a { color: inherit; }
+
+@media (max-width: 820px) {
+  .page { padding: 20px 16px 32px; }
+  main { grid-template-columns: 1fr; gap: 24px; margin-top: 24px; }
+  /* keep the face in view while dragging sliders */
+  .stage { top: 0; z-index: 1; background: var(--paper); padding: 12px 0; }
+  .frame { max-width: min(62vw, 36vh); box-shadow: 0 0 0 6px var(--pop); border-width: 5px; }
+  .recipe { margin-top: 12px; font-size: 0.95rem; }
+  .items li { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) 3rem 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar span { transition: none; }
+}

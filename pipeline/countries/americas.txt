@@ -1,0 +1,35 @@
+AG|Antigua and Barbuda|2 92 5 0 0 1 0
+AR|Argentina|70 0 28 1 0 0 1
+BS|Bahamas|10 88 2 0 0 0 0
+BB|Barbados|3 92 3 0 0 2 0
+BZ|Belize|4 25 65 1 0 1 4
+BO|Bolivia|5 0 95 0 0 0 0
+BR|Brazil|43 10 45 1 0 0 1
+CA|Canada|73 4 2 6 3 7 5
+CL|Chile|50 0 50 0 0 0 0
+CO|Colombia|25 8 67 0 0 0 0
+CR|Costa Rica|35 3 62 0 0 0 0
+CU|Cuba|55 15 30 0 0 0 0
+DM|Dominica|2 88 10 0 0 0 0
+DO|Dominican Republic|15 15 70 0 0 0 0
+EC|Ecuador|7 7 86 0 0 0 0
+SV|El Salvador|10 0 90 0 0 0 0
+GD|Grenada|2 90 5 0 0 3 0
+GT|Guatemala|5 0 95 0 0 0 0
+GY|Guyana|0 30 30 0 0 40 0
+HT|Haiti|0 95 5 0 0 0 0
+HN|Honduras|2 2 96 0 0 0 0
+JM|Jamaica|1 92 4 1 0 2 0
+MX|Mexico|15 1 83 1 0 0 0
+NI|Nicaragua|15 8 77 0 0 0 0
+PA|Panama|10 15 73 2 0 0 0
+PY|Paraguay|15 0 85 0 0 0 0
+PE|Peru|10 2 86 2 0 0 0
+KN|Saint Kitts and Nevis|3 93 4 0 0 0 0
+LC|Saint Lucia|2 87 10 0 0 1 0
+VC|Saint Vincent and the Grenadines|3 70 22 0 0 5 0
+SR|Suriname|0 37 13 0 14 36 0
+TT|Trinidad and Tobago|1 36 24 1 0 37 1
+US|United States|60 13 19 4 2 1 1
+UY|Uruguay|85 4 11 0 0 0 0
+VE|Venezuela|30 5 65 0 0 0 0

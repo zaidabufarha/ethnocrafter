@@ -1,0 +1,46 @@
+AL|Albania|80 0 0 0 0 0 20
+AD|Andorra|95 0 5 0 0 0 0
+AT|Austria|90 1 1 1 1 1 5
+BY|Belarus|99 0 0 0 0 0 1
+BE|Belgium|82 4 1 1 1 1 10
+BA|Bosnia and Herzegovina|90 0 0 0 0 0 10
+BG|Bulgaria|88 0 0 0 0 2 10
+HR|Croatia|97 0 0 0 0 0 3
+CY|Cyprus|70 1 0 0 1 2 26
+CZ|Czechia|97 0 0 1 1 1 0
+DK|Denmark|88 2 0 1 1 2 6
+EE|Estonia|98 0 0 1 0 0 1
+FI|Finland|95 1 0 1 1 1 1
+FR|France|75 10 1 2 2 1 9
+DE|Germany|80 2 1 2 1 2 12
+GR|Greece|88 1 0 0 0 1 10
+HU|Hungary|95 0 0 1 0 3 1
+IS|Iceland|96 1 0 1 1 0 1
+IE|Ireland|90 2 1 2 1 3 1
+IT|Italy|85 3 2 2 1 2 5
+XK|Kosovo|85 0 0 0 0 0 15
+LV|Latvia|98 0 0 1 0 0 1
+LI|Liechtenstein|95 1 1 1 1 0 1
+LT|Lithuania|99 0 0 0 0 0 1
+LU|Luxembourg|88 3 2 2 1 1 3
+MT|Malta|82 2 0 1 2 2 11
+MD|Moldova|97 0 0 0 0 1 2
+MC|Monaco|92 1 1 1 1 1 3
+ME|Montenegro|92 0 0 0 0 0 8
+NL|Netherlands|78 5 3 2 4 2 6
+MK|North Macedonia|85 0 0 0 0 3 12
+NO|Norway|87 3 1 1 2 2 4
+PL|Poland|98 0 0 1 1 0 0
+PT|Portugal|88 6 2 1 0 1 2
+RO|Romania|92 0 0 0 0 4 4
+RU|Russia|82 0 0 6 0 0 12
+SM|San Marino|98 0 0 0 0 0 2
+RS|Serbia|95 0 0 0 0 2 3
+SK|Slovakia|95 0 0 0 0 4 1
+SI|Slovenia|96 0 0 0 0 1 3
+ES|Spain|82 2 8 1 1 1 5
+SE|Sweden|80 3 1 1 1 2 12
+CH|Switzerland|87 2 2 2 1 2 4
+UA|Ukraine|97 0 0 0 0 0 3
+GB|United Kingdom|82 4 1 2 1 7 3
+VA|Vatican City|95 1 2 0 1 1 0

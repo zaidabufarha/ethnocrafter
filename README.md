@@ -2,6 +2,8 @@
 
 The reverse of EthnoGuessr: mix ethnic groups or nationalities with sliders and watch a face morph live.
 
+> **This project was vibe coded.** It was built by directing Claude Code, an AI coding agent: writing the spec, reviewing results at checkpoints (such as the composite faces before any frontend existed) and steering the design and fixes. The AI wrote all of the code and this README.
+
 ## Run the site
 
 Needs Node 20 or newer.

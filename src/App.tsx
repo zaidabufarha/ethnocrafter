@@ -11,16 +11,23 @@ const BY_CODE = new Map(COUNTRIES.map((c) => [c.code, c]))
 const ids = (m: Mode): string[] => (m === 'r' ? [...RACES] : COUNTRIES.map((c) => c.code))
 const name = (m: Mode, id: string) => (m === 'r' ? RACE_LABEL[id as Race] : BY_CODE.get(id)!.name)
 const label = (m: Mode, id: string) => (m === 'r' ? RACE_LABEL[id as Race] : `${BY_CODE.get(id)!.flag} ${BY_CODE.get(id)!.name}`)
+// random faces are fully male or fully female; in-between blends only come from the slider
+const randomGender = () => (Math.random() < 0.5 ? 0 : 100)
 const COLORS: Record<Race, string> = {
   white: '#6C4CF5', black: '#FF4F9A', latino_hispanic: '#FF8A1F', east_asian: '#12B5A5',
   southeast_asian: '#2D8CFF', indian: '#2FB64A', middle_eastern: '#8A7FB0',
 }
-const DEFAULT = { mode: 'n' as Mode, items: [{ id: 'MX', pct: 40 }, { id: 'CN', pct: 30 }, { id: 'US', pct: 30 }], male: 100 }
 
 export default function App() {
-  const [init] = useState(() => decode(location.hash, (m) => new Set(ids(m))) ?? DEFAULT)
+  // both modes start from a random mix; a share link overrides its own mode
+  const [init] = useState(() => {
+    const shared = decode(location.hash, (m) => new Set(ids(m)))
+    const lists: Record<Mode, Item[]> = { r: randomItems(ids('r')), n: randomItems(ids('n')) }
+    if (shared) lists[shared.mode] = shared.items
+    return { mode: shared?.mode ?? ('n' as Mode), male: shared?.male ?? randomGender(), lists }
+  })
   const [mode, setMode] = useState<Mode>(init.mode)
-  const [lists, setLists] = useState<Record<Mode, Item[]>>({ r: [], n: [], [init.mode]: init.items })
+  const [lists, setLists] = useState(init.lists)
   const [male, setMale] = useState(init.male)
   const [draw, setDraw] = useState<((w: number[]) => void) | null>(null)
   const [error, setError] = useState(false)
@@ -36,7 +43,8 @@ export default function App() {
     createFace(canvas.current!).then((d) => setDraw(() => d), () => setError(true))
   }, [])
   useEffect(() => draw?.(faceWeights(races, male)), [draw, races, male])
-  useEffect(() => history.replaceState(null, '', '#' + encode({ mode, items, male })), [mode, items, male])
+  // a share link is read once on load, then dropped so a refresh gives a fresh random face
+  useEffect(() => history.replaceState(null, '', location.pathname + location.search), [])
 
   const recipe = items.filter((i) => i.pct > 0)
   const download = () =>
@@ -48,7 +56,7 @@ export default function App() {
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
     })
   const copy = () =>
-    navigator.clipboard.writeText(location.href).then(() => {
+    navigator.clipboard.writeText(`${location.origin}${location.pathname}#${encode({ mode, items, male })}`).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     })
@@ -138,7 +146,7 @@ export default function App() {
           </div>
 
           <div className="actions">
-            <button className="primary" onClick={() => { setItems(() => randomItems(ids(mode))); setMale(Math.round(Math.random() * 100)) }}>
+            <button className="primary" onClick={() => { setItems(() => randomItems(ids(mode))); setMale(randomGender()) }}>
               Randomize
             </button>
             <button onClick={copy} aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</button>

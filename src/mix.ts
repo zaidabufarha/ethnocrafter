@@ -77,7 +77,9 @@ export function decode(hash: string, validIds: (mode: Mode) => Set<string>): Sta
 export function randomItems(ids: string[], rand = Math.random): Item[] {
   const pool = [...ids]
   const n = Math.min(pool.length, 2 + Math.floor(rand() * 3))
-  const cuts = Array.from({ length: n - 1 }, () => Math.round(rand() * 100)).sort((a, b) => a - b)
+  // distinct cut points in 1..99, so no pick ends up at 0%
+  const nums = Array.from({ length: 99 }, (_, i) => i + 1)
+  const cuts = Array.from({ length: n - 1 }, () => nums.splice(Math.floor(rand() * nums.length), 1)[0]).sort((a, b) => a - b)
   const edges = [0, ...cuts, 100]
   return Array.from({ length: n }, (_, k) => ({
     id: pool.splice(Math.floor(rand() * pool.length), 1)[0],

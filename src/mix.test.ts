@@ -44,9 +44,10 @@ test('share link round-trips and rejects junk', () => {
   assert.equal(decode('m=zzz', valid), null)
 })
 
-test('randomize gives 2-4 distinct picks summing to 100', () => {
-  for (let k = 0; k < 200; k++) {
+test('randomize gives 2-4 distinct nonzero picks summing to 100', () => {
+  for (let k = 0; k < 2000; k++) {
     const r = randomItems(['a', 'b', 'c', 'd', 'e'])
     assert.ok(r.length >= 2 && r.length <= 4 && total(r) === 100 && new Set(r.map((i) => i.id)).size === r.length)
+    assert.ok(r.every((i) => i.pct > 0), JSON.stringify(r))
   }
 })
